@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/Pathlyhq/pathly-sdk-python/compare/v0.2.0...v0.3.0) (2026-12-09)
+
+
+### Features
+
+* runs, incidents, Spaces, status pages, settings, account, members and SLA (0.2.0) ([ad67c53](https://github.com/Pathlyhq/pathly-sdk-python/commit/ad67c532dc397c539ea24bfc68bbfe96c33682fe))
+
+
+### Documentation
+
+* tracked links to the matching Pathly guides ([d1211d6](https://github.com/Pathlyhq/pathly-sdk-python/commit/d1211d66f14b26cccd65af8bd3b449aff44abada))
+
 ## 0.2.0 — 2026-12-09
 
 ### Added
