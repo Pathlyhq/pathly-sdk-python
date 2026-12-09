@@ -14,8 +14,9 @@
 
 > **La version anglaise fait référence.** Ce document traduit [`README.md`](README.md).
 
-Client Python officiel de l’API publique Pathly `/v1`. Scénarios HTTP, fenêtres
-de maintenance, webhooks signés et objectifs de disponibilité.
+Client Python officiel de l’API publique Pathly `/v1` : scénarios HTTP, exécutions,
+incidents, Espaces, pages de statut, objectifs et mesure SLA, réglages, compte,
+membres, fenêtres de maintenance et webhooks signés.
 
 ```bash
 pip install pathly
@@ -23,18 +24,54 @@ export PATHLY_API_TOKEN="sp_…"
 ```
 
 ```python
-from pathly import Client, ScenarioInput
+from pathly import Client, ScenarioInput, SlaTargetInput
 
-client = Client()
+client = Client()  # lit PATHLY_API_TOKEN
+
+# Un Espace par client, site ou application.
+space = client.create_space("Acme Shop", kind="client")
+
 scenario = client.create_scenario(
     ScenarioInput(
         name="Checkout",
         url="https://shop.example.com/cart",
         intervalSec=300,
         expectText="Your cart",
-        tags=["prod", "payment"],
+        spaceId=space.id,
     )
 )
+
+# Lancer maintenant, puis lire le verdict.
+client.run_scenario(scenario.id)
+latest = client.list_runs(scenario_id=scenario.id)[0]
+print(latest.status, latest.latency_ms)
+
+# Clore un incident avec un constat public.
+for incident in client.list_incidents():
+    if incident.status == "open":
+        client.update_incident(
+            incident.id,
+            status="resolved",
+            postmortem="Cache CDN purgé, paiement rétabli à 14 h 05.",
+            public_postmortem=True,
+        )
+        break
+
+# Publier la page de statut de l’Espace.
+page = client.create_status_page(space_id=space.id)
+client.update_status_page(page.id, public=True)
+
+# Objectif SLA, puis disponibilité mesurée et budget d’erreur.
+client.upsert_sla_target(
+    SlaTargetInput(objectivePct=99.9, windowDays=30, monitorId=scenario.id)
+)
+print(client.get_sla())
+
+# Offre, quotas, réglages et membres.
+account = client.get_account()
+print(account["plan"]["name"], account["quotas"]["flow"])
+client.update_settings({"alertEmails": ["ops@example.com"]})
+print([m.email for m in client.list_members()])
 ```
 
 ## Authentification
@@ -49,6 +86,21 @@ Ne jamais committer la clé. `Client.ping()` tolère un 403 (clé valide sans
 
 Les parcours navigateur se créent dans la console : leurs identifiants ne doivent
 pas finir dans des logs. Le secret webhook n’est renvoyé qu’à la création.
+
+## Ressources
+
+| Ressource | Méthodes |
+|---|---|
+| Scénario | `create_scenario`, `get_scenario`, `update_scenario`, `delete_scenario`, `list_scenarios(space_id=)`, `mute_scenario`, `set_scenario_baseline` |
+| Exécution | `run_scenario`, `list_runs(scenario_id=)`, `get_run` |
+| Incident | `list_incidents`, `update_incident` |
+| Espace | `create_space`, `get_space`, `update_space`, `archive_space`, `list_spaces` |
+| Page de statut | `create_status_page`, `get_status_page`, `update_status_page`, `list_status_pages` |
+| SLA | `get_sla`, `upsert_sla_target`, `get_sla_target`, `delete_sla_target`, `list_sla_targets` |
+| Réglages, compte, membres | `get_settings`, `update_settings`, `get_account`, `list_members` |
+
+Les tests exécutent le client contre un serveur simulé à partir du contrat
+OpenAPI de l’API (`tests/fixtures/openapi.json`).
 
 ## Développement
 
@@ -81,7 +133,7 @@ Couverture exigée : **100 %**.
 | | |
 |---|---|
 | **Entreprise** | Pathly |
-| **Auteur** | Simon Raynaud / keyral |
+| **Auteur** | Pathly |
 
 Voir [AUTHORS](AUTHORS).
 

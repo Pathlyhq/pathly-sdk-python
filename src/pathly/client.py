@@ -18,12 +18,18 @@ from uuid import uuid4
 from pathly._version import __version__
 from pathly.errors import APIError, parse_api_error
 from pathly.models import (
+    Incident,
     MaintenanceWindow,
     MaintenanceWindowInput,
+    Member,
+    Run,
     Scenario,
     ScenarioInput,
+    SlaStatus,
     SlaTarget,
     SlaTargetInput,
+    Space,
+    StatusPage,
     Webhook,
     WebhookInput,
 )
@@ -195,10 +201,12 @@ class Client:
     def delete_scenario(self, scenario_id: str) -> None:
         self.request("DELETE", f"/v1/scenarios/{_esc(scenario_id)}", expect_json=False)
 
-    def list_scenarios(self) -> list[Scenario]:
+    def list_scenarios(self, *, space_id: Optional[str] = None) -> list[Scenario]:
+        """All scenarios, or those of one Space with ``space_id``."""
+        extra = {"space_id": space_id} if space_id else None
         return [
             Scenario.from_dict(item)
-            for item in self._list_paged("/v1/scenarios")
+            for item in self._list_paged("/v1/scenarios", extra)
         ]
 
     def mute_scenario(self, scenario_id: str, muted_until: Optional[str] = None) -> None:
@@ -208,6 +216,131 @@ class Client:
             body={"mutedUntil": muted_until},
             expect_json=False,
         )
+
+    def set_scenario_baseline(self, scenario_id: str) -> dict[str, Any]:
+        """Use the last successful run as the comparison baseline."""
+        return self.request("POST", f"/v1/scenarios/{_esc(scenario_id)}/baseline")
+
+    # ------------------------------------------------------------------- Runs
+    def run_scenario(self, scenario_id: str) -> dict[str, Any]:
+        """Queue a run now: ``{"ok", "queued", "jobId"}``."""
+        return self.request("POST", f"/v1/scenarios/{_esc(scenario_id)}/run")
+
+    def list_runs(self, *, scenario_id: Optional[str] = None) -> list[Run]:
+        """Runs, most recent first, across every page."""
+        extra = {"scenarioId": scenario_id} if scenario_id else None
+        return [Run.from_dict(item) for item in self._list_paged("/v1/runs", extra)]
+
+    def get_run(self, run_id: str) -> Run:
+        """One run, its verdict and, on failure, a signed screenshot link."""
+        return Run.from_dict(self.request("GET", f"/v1/runs/{_esc(run_id)}"))
+
+    # -------------------------------------------------------------- Incidents
+    def list_incidents(self) -> list[Incident]:
+        return [Incident.from_dict(item) for item in self._list_paged("/v1/incidents")]
+
+    def update_incident(
+        self,
+        incident_id: str,
+        *,
+        status: Optional[str] = None,
+        postmortem: Optional[str] = None,
+        public_postmortem: Optional[bool] = None,
+    ) -> Incident:
+        """Resolve or reopen an incident, or write and publish its postmortem."""
+        body = {
+            k: v
+            for k, v in (
+                ("status", status),
+                ("postmortem", postmortem),
+                ("publicPostmortem", public_postmortem),
+            )
+            if v is not None
+        }
+        out = self.request("PATCH", f"/v1/incidents/{_esc(incident_id)}", body=body)
+        return Incident.from_dict(out["item"])
+
+    # ---------------------------------------------------------------- Members
+    def list_members(self) -> list[Member]:
+        """Organization members (read only)."""
+        return [Member.from_dict(item) for item in self._list_all("/v1/members")]
+
+    # ----------------------------------------------------------------- Spaces
+    def list_spaces(self) -> list[Space]:
+        return [Space.from_dict(item) for item in self._list_all("/v1/spaces")]
+
+    def create_space(self, name: str, *, kind: Optional[str] = None) -> Space:
+        body: dict[str, Any] = {"name": name}
+        if kind is not None:
+            body["kind"] = kind
+        return Space.from_dict(self.request("POST", "/v1/spaces", body=body))
+
+    def get_space(self, space_id: str) -> Space:
+        """One Space with the ids of its scenarios (``scenarioIds``)."""
+        return Space.from_dict(self.request("GET", f"/v1/spaces/{_esc(space_id)}"))
+
+    def update_space(
+        self, space_id: str, *, name: Optional[str] = None, kind: Optional[str] = None
+    ) -> Space:
+        body = {k: v for k, v in (("name", name), ("kind", kind)) if v is not None}
+        return Space.from_dict(
+            self.request("PATCH", f"/v1/spaces/{_esc(space_id)}", body=body)
+        )
+
+    def archive_space(self, space_id: str) -> None:
+        """Archive a Space. Its scenarios stay in the organization."""
+        self.request("DELETE", f"/v1/spaces/{_esc(space_id)}", expect_json=False)
+
+    # ----------------------------------------------------------- Status pages
+    def list_status_pages(self) -> list[StatusPage]:
+        return [StatusPage.from_dict(item) for item in self._list_all("/v1/status-pages")]
+
+    def create_status_page(
+        self,
+        *,
+        space_id: Optional[str] = None,
+        slug: Optional[str] = None,
+        public: Optional[bool] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> StatusPage:
+        """Create the organization page, or a Space page with ``space_id``."""
+        body = {
+            k: v
+            for k, v in (("spaceId", space_id), ("slug", slug), ("public", public))
+            if v is not None
+        }
+        out = self.request(
+            "POST",
+            "/v1/status-pages",
+            body=body,
+            idempotency_key=idempotency_key or str(uuid4()),
+        )
+        return StatusPage.from_dict(out)
+
+    def get_status_page(self, page_id: str) -> StatusPage:
+        return StatusPage.from_dict(self.request("GET", f"/v1/status-pages/{_esc(page_id)}"))
+
+    def update_status_page(
+        self, page_id: str, *, public: Optional[bool] = None, slug: Optional[str] = None
+    ) -> StatusPage:
+        """Publish, unpublish or rename a status page."""
+        body = {k: v for k, v in (("public", public), ("slug", slug)) if v is not None}
+        return StatusPage.from_dict(
+            self.request("PATCH", f"/v1/status-pages/{_esc(page_id)}", body=body)
+        )
+
+    # ------------------------------------------------------ Settings, account
+    def get_settings(self) -> dict[str, Any]:
+        return dict(self.request("GET", "/v1/settings")["settings"])
+
+    def update_settings(self, changes: Mapping[str, Any]) -> dict[str, Any]:
+        """Send only the fields to change, with their API names (``alertEmails``...)."""
+        out = self.request("PATCH", "/v1/settings", body=dict(changes))
+        return dict(out["settings"])
+
+    def get_account(self) -> dict[str, Any]:
+        """Organization, plan and quotas (or the Space of a Space key)."""
+        return dict(self.request("GET", "/v1/account"))
 
     # ---------------------------------------------------- Maintenance windows
     def create_maintenance_window(
@@ -239,7 +372,7 @@ class Client:
     def list_maintenance_windows(self) -> list[MaintenanceWindow]:
         return [
             MaintenanceWindow.from_dict(item)
-            for item in self._list_paged("/v1/maintenance-windows")
+            for item in self._list_all("/v1/maintenance-windows")
         ]
 
     # --------------------------------------------------------------- Webhooks
@@ -263,7 +396,7 @@ class Client:
         self.request("DELETE", f"/v1/webhooks/{_esc(webhook_id)}", expect_json=False)
 
     def list_webhooks(self) -> list[Webhook]:
-        return [Webhook.from_dict(item) for item in self._list_paged("/v1/webhooks")]
+        return [Webhook.from_dict(item) for item in self._list_all("/v1/webhooks")]
 
     # ------------------------------------------------------------ SLA targets
     def upsert_sla_target(
@@ -286,9 +419,17 @@ class Client:
         self.request("DELETE", f"/v1/sla-targets/{_esc(target_id)}", expect_json=False)
 
     def list_sla_targets(self) -> list[SlaTarget]:
-        return [SlaTarget.from_dict(item) for item in self._list_paged("/v1/sla-targets")]
+        return [SlaTarget.from_dict(item) for item in self._list_all("/v1/sla-targets")]
+
+    def get_sla(self) -> list[SlaStatus]:
+        """Every SLA objective with its measured uptime and error budget."""
+        return [SlaStatus.from_dict(item) for item in self._list_all("/v1/sla")]
 
     # -------------------------------------------------------------- Pagination
+    def _list_all(self, path: str) -> list[dict]:
+        """Lists the API returns whole, without ``limit`` or ``cursor``."""
+        return list(self.request("GET", path).get("items") or [])
+
     def _list_paged(self, base: str, extra: Optional[Mapping[str, str]] = None) -> list[dict]:
         items: list[dict] = []
         cursor = ""

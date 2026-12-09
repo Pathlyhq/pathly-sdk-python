@@ -39,6 +39,7 @@ class Scenario:
     mutedUntil: Optional[str] = None
     scenarioFingerprint: Optional[str] = None
     createdAt: Optional[str] = None
+    spaceId: Optional[str] = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Scenario:
@@ -64,6 +65,9 @@ class ScenarioInput:
     enabled: Optional[bool] = None
     scenario: Optional[Mapping[str, Any]] = None
     httpChain: Optional[Sequence[Mapping[str, Any]]] = None
+    #: Space to file the scenario in. To take it out of its Space, send the
+    #: mapping ``{"spaceId": None}`` to ``update_scenario``.
+    spaceId: Optional[str] = None
 
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
@@ -165,3 +169,136 @@ class SlaTargetInput:
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
         return _omit_none(payload)
+
+
+def _with_raw(cls: type, data: Mapping[str, Any]) -> Any:
+    names = {f.name for f in fields(cls)} - {"raw"}
+    return cls(**{k: data.get(k) for k in names}, raw=dict(data))
+
+
+@dataclass(slots=True)
+class Run:
+    """One execution. Field names follow the API, in snake_case.
+
+    ``raw`` keeps the whole row, columns not listed here included.
+    """
+
+    id: str
+    monitor_id: Optional[str] = None
+    status: Optional[str] = None
+    latency_ms: Optional[int] = None
+    message: Optional[str] = None
+    probe_region: Optional[str] = None
+    triage_verdict: Optional[str] = None
+    triage_reason: Optional[str] = None
+    in_maintenance: Optional[bool] = None
+    created_at: Optional[str] = None
+    monitor_name: Optional[str] = None
+    #: Signed link to the failed step screenshot (15 minutes), on ``get_run``.
+    screenshotUrl: Optional[str] = None
+    screenshotExpiresAt: Optional[str] = None
+    raw: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Run:
+        return _with_raw(cls, data)
+
+
+@dataclass(slots=True)
+class Incident:
+    """One incident, in the snake_case of the API (``raw`` keeps the row)."""
+
+    id: str
+    monitor_id: Optional[str] = None
+    status: Optional[str] = None
+    title: Optional[str] = None
+    opened_at: Optional[str] = None
+    resolved_at: Optional[str] = None
+    postmortem: Optional[str] = None
+    monitor_name: Optional[str] = None
+    assignee_email: Optional[str] = None
+    assignee_name: Optional[str] = None
+    raw: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Incident:
+        return _with_raw(cls, data)
+
+
+@dataclass(slots=True)
+class Member:
+    id: str
+    email: Optional[str] = None
+    name: Optional[str] = None
+    role: Optional[str] = None
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Member:
+        return _from_mapping(cls, data)
+
+
+@dataclass(slots=True)
+class Space:
+    """A Space groups the scenarios of one client, site or application."""
+
+    id: str
+    name: Optional[str] = None
+    slug: Optional[str] = None
+    kind: Optional[str] = None
+    brandName: Optional[str] = None
+    brandColor: Optional[str] = None
+    brandLogoUrl: Optional[str] = None
+    brandFooter: Optional[str] = None
+    statusPublic: Optional[bool] = None
+    createdAt: Optional[str] = None
+    updatedAt: Optional[str] = None
+    #: Number of scenarios, on ``list_spaces`` only.
+    sites: Optional[int] = None
+    #: Scenarios filed in the Space, on ``get_space`` only.
+    scenarioIds: Optional[list[str]] = None
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Space:
+        return _from_mapping(cls, data)
+
+
+@dataclass(slots=True)
+class StatusPage:
+    """Public status page of the organization or of a Space."""
+
+    id: str
+    kind: Optional[str] = None
+    spaceId: Optional[str] = None
+    name: Optional[str] = None
+    slug: Optional[str] = None
+    public: Optional[bool] = None
+    url: Optional[str] = None
+    badgeUrl: Optional[str] = None
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> StatusPage:
+        return _from_mapping(cls, data)
+
+
+@dataclass(slots=True)
+class SlaStatus:
+    """An SLA objective with its measured uptime and error budget (``status``)."""
+
+    id: str
+    monitorId: Optional[str] = None
+    monitorName: Optional[str] = None
+    spaceId: Optional[str] = None
+    spaceName: Optional[str] = None
+    name: Optional[str] = None
+    objectivePct: Optional[float] = None
+    windowDays: Optional[int] = None
+    excludeMaintenance: Optional[bool] = None
+    warnAtBudgetRatio: Optional[float] = None
+    enabled: Optional[bool] = None
+    status: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> SlaStatus:
+        obj = _from_mapping(cls, data)
+        obj.status = dict(obj.status or {})
+        return obj

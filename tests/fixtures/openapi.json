@@ -1,0 +1,1401 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pathly API, operations covered by the SDK",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.pathlyhq.com"
+    }
+  ],
+  "paths": {
+    "/v1/scenarios": {
+      "get": {
+        "operationId": "get_v1_scenarios",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_v1_scenarios",
+        "responses": {
+          "201": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "409": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "http",
+                      "browser"
+                    ],
+                    "default": "http"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "intervalSec": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2592000
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "HEAD"
+                    ],
+                    "default": "GET"
+                  },
+                  "expectedStatus": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 599
+                  },
+                  "maxLatencyMs": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 600000
+                  },
+                  "expectText": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "regions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 8
+                  },
+                  "scenario": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "steps": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "maxItems": 10
+                  },
+                  "folder": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "critical",
+                      "major",
+                      "minor"
+                    ]
+                  },
+                  "runbook": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "cron": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "spaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "httpChain": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intervalSec"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/scenarios/{id}": {
+      "get": {
+        "operationId": "get_v1_scenarios__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patch_v1_scenarios__id_",
+        "responses": {
+          "200": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "intervalSec": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2592000
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "HEAD"
+                    ]
+                  },
+                  "expectedStatus": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 599
+                  },
+                  "maxLatencyMs": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 600000
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "expectText": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "nullable": true
+                  },
+                  "regions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 8
+                  },
+                  "scenario": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "steps": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "maxItems": 10
+                  },
+                  "folder": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "nullable": true
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "critical",
+                      "major",
+                      "minor"
+                    ]
+                  },
+                  "runbook": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "nullable": true
+                  },
+                  "cron": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "nullable": true
+                  },
+                  "httpChain": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "spaceId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_v1_scenarios__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/scenarios/{id}/run": {
+      "post": {
+        "operationId": "post_v1_scenarios__id__run",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/scenarios/{id}/mute": {
+      "post": {
+        "operationId": "post_v1_scenarios__id__mute",
+        "responses": {
+          "200": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mutedUntil": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "mutedUntil"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/scenarios/{id}/baseline": {
+      "post": {
+        "operationId": "post_v1_scenarios__id__baseline",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/runs": {
+      "get": {
+        "operationId": "get_v1_runs",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "scenarioId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/runs/{id}": {
+      "get": {
+        "operationId": "get_v1_runs__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/incidents": {
+      "get": {
+        "operationId": "get_v1_incidents",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/incidents/{id}": {
+      "patch": {
+        "operationId": "patch_v1_incidents__id_",
+        "responses": {
+          "200": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "resolved"
+                    ]
+                  },
+                  "postmortem": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "publicPostmortem": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members": {
+      "get": {
+        "operationId": "get_v1_members",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      }
+    },
+    "/v1/webhooks": {
+      "get": {
+        "operationId": "get_v1_webhooks",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      },
+      "post": {
+        "operationId": "post_v1_webhooks",
+        "responses": {
+          "201": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "409": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 500
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "run.failed",
+                        "run.recovered",
+                        "incident.opened",
+                        "incident.resolved"
+                      ]
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}": {
+      "get": {
+        "operationId": "get_v1_webhooks__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete_v1_webhooks__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/maintenance-windows": {
+      "get": {
+        "operationId": "get_v1_maintenance_windows",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      },
+      "post": {
+        "operationId": "post_v1_maintenance_windows",
+        "responses": {
+          "201": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "409": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "monitorId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "weekday": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  },
+                  "startMinute": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1439
+                  },
+                  "durationMin": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 1440
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/maintenance-windows/{id}": {
+      "get": {
+        "operationId": "get_v1_maintenance_windows__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete_v1_maintenance_windows__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/sla": {
+      "get": {
+        "operationId": "get_v1_sla",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      }
+    },
+    "/v1/sla-targets": {
+      "get": {
+        "operationId": "get_v1_sla_targets",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      },
+      "put": {
+        "operationId": "put_v1_sla_targets",
+        "responses": {
+          "200": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "409": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "monitorId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "objectivePct": {
+                    "type": "number",
+                    "minimum": 50,
+                    "maximum": 100
+                  },
+                  "windowDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "excludeMaintenance": {
+                    "type": "boolean"
+                  },
+                  "warnAtBudgetRatio": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "objectivePct",
+                  "windowDays"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sla-targets/{id}": {
+      "get": {
+        "operationId": "get_v1_sla_targets__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete_v1_sla_targets__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/settings": {
+      "get": {
+        "operationId": "get_v1_settings",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      },
+      "patch": {
+        "operationId": "patch_v1_settings",
+        "responses": {
+          "200": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "alertEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "nullable": true
+                  },
+                  "alertEmails": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "maxItems": 10
+                  },
+                  "alertOnRecovery": {
+                    "type": "boolean"
+                  },
+                  "escalationAfterFails": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 20
+                  },
+                  "escalationEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "nullable": true
+                  },
+                  "weeklyDigestEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "nullable": true
+                  },
+                  "weeklyDigestEnabled": {
+                    "type": "boolean"
+                  },
+                  "statusSlug": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "nullable": true
+                  },
+                  "statusPublic": {
+                    "type": "boolean"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "sslWarnDays": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 90
+                    },
+                    "maxItems": 6
+                  },
+                  "domainWarnDays": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 90
+                    },
+                    "maxItems": 6
+                  },
+                  "triageEnabled": {
+                    "type": "boolean"
+                  },
+                  "triageConfirmEnabled": {
+                    "type": "boolean"
+                  },
+                  "triageLatencyFactor": {
+                    "type": "number",
+                    "minimum": 1.5,
+                    "maximum": 10
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "get_v1_usage",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      }
+    },
+    "/v1/spaces": {
+      "get": {
+        "operationId": "get_v1_spaces",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      },
+      "post": {
+        "operationId": "post_v1_spaces",
+        "responses": {
+          "201": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "client",
+                      "site",
+                      "application"
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/spaces/{id}": {
+      "get": {
+        "operationId": "get_v1_spaces__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patch_v1_spaces__id_",
+        "responses": {
+          "200": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "client",
+                      "site",
+                      "application"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_v1_spaces__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/account": {
+      "get": {
+        "operationId": "get_v1_account",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      }
+    },
+    "/v1/status-pages": {
+      "get": {
+        "operationId": "get_v1_status_pages",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "429": {}
+        }
+      },
+      "post": {
+        "operationId": "post_v1_status_pages",
+        "responses": {
+          "201": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "409": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "spaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  },
+                  "public": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/status-pages/{id}": {
+      "get": {
+        "operationId": "get_v1_status_pages__id_",
+        "responses": {
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patch_v1_status_pages__id_",
+        "responses": {
+          "200": {},
+          "400": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "429": {}
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "public": {
+                    "type": "boolean"
+                  },
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

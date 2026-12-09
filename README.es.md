@@ -24,19 +24,54 @@ export PATHLY_API_TOKEN="sp_…"
 ```
 
 ```python
-from pathly import Client, ScenarioInput
+from pathly import Client, ScenarioInput, SlaTargetInput
 
-client = Client()  # reads PATHLY_API_TOKEN
+client = Client()  # lee PATHLY_API_TOKEN
+
+# Un Espacio por cliente, sitio o aplicación.
+space = client.create_space("Acme Shop", kind="client")
+
 scenario = client.create_scenario(
     ScenarioInput(
         name="Checkout",
         url="https://shop.example.com/cart",
         intervalSec=300,
         expectText="Your cart",
-        tags=["prod", "payment"],
+        spaceId=space.id,
     )
 )
-print(scenario.id)
+
+# Ejecutar ahora y leer el veredicto.
+client.run_scenario(scenario.id)
+latest = client.list_runs(scenario_id=scenario.id)[0]
+print(latest.status, latest.latency_ms)
+
+# Cerrar un incidente con un informe público.
+for incident in client.list_incidents():
+    if incident.status == "open":
+        client.update_incident(
+            incident.id,
+            status="resolved",
+            postmortem="Caché CDN purgada, pago restablecido a las 14:05.",
+            public_postmortem=True,
+        )
+        break
+
+# Publicar la página de estado del Espacio.
+page = client.create_status_page(space_id=space.id)
+client.update_status_page(page.id, public=True)
+
+# Objetivo SLA, luego disponibilidad medida y presupuesto de error.
+client.upsert_sla_target(
+    SlaTargetInput(objectivePct=99.9, windowDays=30, monitorId=scenario.id)
+)
+print(client.get_sla())
+
+# Plan, cuotas, ajustes y miembros.
+account = client.get_account()
+print(account["plan"]["name"], account["quotas"]["flow"])
+client.update_settings({"alertEmails": ["ops@example.com"]})
+print([m.email for m in client.list_members()])
 ```
 
 ## Autenticación
@@ -54,9 +89,14 @@ almacén de secretos inyectado en tiempo de ejecución.
 | Grupo de métodos | Scopes |
 |---|---|
 | Escenarios | `scenarios:read`, `scenarios:write` |
+| Ejecuciones | `runs:read`, `runs:trigger` (`run_scenario`) |
+| Incidentes | `incidents:read`, `incidents:write` |
+| Espacios, ajustes, cuenta | `org:read`, `org:write` |
+| Páginas de estado | `status:read`, `status:write` |
+| Miembros | `members:read` |
 | Webhooks | `alerting:read`, `alerting:write` |
 | Ventanas de mantenimiento | `maintenance:read`, `maintenance:write` |
-| Objetivos SLA | `sla:read`, `sla:write` |
+| SLA y objetivos SLA | `sla:read`, `sla:write` |
 
 `Client.ping()` llama a `/v1/usage` y **acepta HTTP 403**: la clave es válida
 pero carece de `org:read`. Así se mantiene el menor privilegio para claves solo
@@ -66,10 +106,21 @@ de escenarios.
 
 | Recurso | Métodos |
 |---|---|
-| Escenario (HTTP) | `create_scenario`, `get_scenario`, `update_scenario`, `delete_scenario`, `list_scenarios`, `mute_scenario` |
+| Escenario (HTTP) | `create_scenario`, `get_scenario`, `update_scenario`, `delete_scenario`, `list_scenarios(space_id=)`, `mute_scenario`, `set_scenario_baseline` |
+| Ejecución | `run_scenario`, `list_runs(scenario_id=)`, `get_run` (enlace firmado a la captura del paso fallido) |
+| Incidente | `list_incidents`, `update_incident` (cerrar, reabrir, informe, publicar) |
+| Espacio | `create_space`, `get_space`, `update_space`, `archive_space`, `list_spaces` |
+| Página de estado | `create_status_page`, `get_status_page`, `update_status_page`, `list_status_pages` |
+| SLA | `get_sla` (medición), `upsert_sla_target`, `get_sla_target`, `delete_sla_target`, `list_sla_targets` |
+| Ajustes | `get_settings`, `update_settings` |
+| Cuenta | `get_account` (organización, plan, cuotas) |
+| Miembro | `list_members` (solo lectura) |
 | Ventana de mantenimiento | `create_maintenance_window`, `get_maintenance_window`, `delete_maintenance_window`, `list_maintenance_windows` |
 | Webhook | `create_webhook`, `get_webhook`, `delete_webhook`, `list_webhooks` |
-| Objetivo SLA | `upsert_sla_target`, `get_sla_target`, `delete_sla_target`, `list_sla_targets` |
+
+Los escenarios llevan `spaceId`: para archivar un escenario en un Espacio; envíe
+`{"spaceId": None}` a `update_scenario` para sacarlo. `Run` e `Incident`
+conservan los nombres snake_case de la API y la fila completa en `raw`.
 
 Los recorridos de navegador **no** se gestionan aquí: sus pasos llevan
 credenciales de acceso que acabarían en logs o tickets. Créelos en la consola.
@@ -119,7 +170,7 @@ Referencia API: [pathlyhq.com/es/developers](https://pathlyhq.com/es/developers)
 | | |
 |---|---|
 | **Empresa** | Pathly |
-| **Autor** | Simon Raynaud / keyral |
+| **Autor** | Pathly |
 
 Véase [AUTHORS](AUTHORS).
 
